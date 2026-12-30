@@ -74,11 +74,11 @@ A change is done when all of the following hold, not just when tests pass:
 
 ## Releases
 
-Bump `version` in `package.json` in a PR, add the `CHANGELOG.md` entry,
-merge, then push a `v<version>` tag (or run `release.yml` via
-`workflow_dispatch`) — `.github/workflows/release.yml` gates on
-`typecheck` + `test` + `build`, verifies the tag matches `package.json`'s
-version, then publishes idempotently (skips if that version is already on
-npm) with `--provenance --access public --tag rc`. First and subsequent
-publishes intentionally use the `rc` dist-tag, not `latest` — see the
-comment block at the top of `release.yml` for why.
+`main` is the release branch. Bump `version` in `package.json` and add the
+`CHANGELOG.md` entry in a PR; merging it releases.
+`.github/workflows/release.yml` runs on every push to `main` (and manually via
+`workflow_dispatch`): it gates on `typecheck` + `test` + `build`, then
+publishes if that version is not on npm yet (stable versions to the `latest`
+dist-tag, prereleases to `rc`), and does nothing otherwise. After publishing, it
+creates the `v<version>` tag and the GitHub Release itself; do not push a tag
+or run `gh release create` by hand -- nothing listens for either.

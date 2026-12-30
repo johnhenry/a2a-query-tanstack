@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The package description and the first line of the README no longer promise "zero extra refetches":
+  that holds for queries the bridge mirrors. A query without a live subscription is refetched after a
+  push. No code changes.
+
 ## 0.2.0
 
 - **Pushes and tag invalidations reach queries without a live subscription**

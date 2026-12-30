@@ -107,13 +107,19 @@ Keys are namespaced agent-first, and artifacts nest under their task, so prefix 
 | Everything for one agent | `["a2a-query", agent]` | — |
 | The whole namespace | `["a2a-query"]` | `A2A_QUERY_NS` |
 
-`tagToQueryKeyPrefix(tag)` maps a2a-query cache tags (`agent:`, `card:`, `task:`, `artifact:`) to these prefixes — exported and pure, but as of v1 nothing wires it up: for actively-bridged queries the sync bridge makes tag-wide invalidation redundant, and it's reserved for a future release covering TanStack-inactive queries.
+`tagToQueryKeyPrefix(tag)` maps a2a-query cache tags (`agent:`, `card:`, `task:`, `artifact:`) to these prefixes. The sync bridge uses it for queries that have no live subscription (see below).
 
 ## How the sync bridge works
 
 Every `queryOptions()` factory lazily registers a listener on a2a-query's own cache the first time a query actually runs (`ensureSynced`, or call `attachA2aqSync(client, queryClient)` explicitly up front). From then on, task/card refetches, protocol push events folded via `ingestPush`, and optimistic `patch()`/rollback all mirror straight into TanStack Query's cache via `setQueryData` — no extra network round-trip. `client.cache` is a real `@johnhenry/agent-query-core` `QueryCache`, not a fork, so this bridge consumes its stable, public `subscribe`/`getSnapshot` API directly.
 
 TanStack's own `staleTime`/`gcTime` still apply as a safety margin on top — but for an actively-rendered bridged query, a2a-query's cache is the source of truth. When TanStack garbage-collects a query nobody renders anymore (a `QueryCache` `'removed'` event), the bridge releases its a2a-query-side subscription too, so nothing leaks. If the same query mounts again later, the next `queryFn` run re-registers it.
+
+### Queries without a live subscription
+
+A query is mirrored once its `queryFn` has run. Until then (hydrated or restored data with a long `staleTime`), and for hand-written queries under these keys, the bridge uses a2a-query's `cache.onExternalInvalidate` hook instead: a push folded by `ingestPush` / `createWebhookHandler`, or a call to `client.cache.invalidateTags(tags)`, runs `invalidateQueries` on the matching prefix. An inactive query is marked stale and refetches when it mounts; an active one refetches at once. Queries with a live subscription are skipped.
+
+This starts with the first bridged query for the `(client, queryClient)` pair. If you hydrate, call `attachA2aqSync(client, queryClient)` at startup so pushes are heard before any query runs. Its teardown detaches this too. It needs `@johnhenry/a2a-query` 0.2.0 or newer.
 
 ## Staleness and refetch traps
 
@@ -137,6 +143,9 @@ npm run examples     # all of them
 
 - **Only reads and the one send mutation are wrapped.** `queryOptions`/`mutationOptions` factories exist for `task`, `card` (reads) and `sendMessage` (the one mutation) — that's the full surface. `respond`, `cancel`, and artifact fetches have no factory of their own; call `A2AQuery`/`TaskHandle` directly for those instead of going through this package. This gap is pending, not permanent — PRs welcome (no tracking issue is currently open).
 - **Artifacts get a query-key helper, not a query.** `artifactQueryKey(agent, taskId, artifactId)` exists so a hand-written artifact query still lands under the right prefix for invalidation, but there is no `queryOptions`/`mutationOptions` factory that actually fetches an artifact for you — you write that `queryFn` yourself. Also pending.
+
+- **A task push also invalidates hand-written artifact queries of that task**, because artifact keys nest under their task and every push carries the task tag.
+- **`cache.invalidateTags()` and `invalidateKeys()` do not refetch mirrored queries.** They mark a2a-query's entry stale, and nothing refetches that entry until someone reads it, so a query with a live subscription keeps its data. Call `queryClient.invalidateQueries({ queryKey: tagToQueryKeyPrefix(tag) })` to refetch it. `invalidateKeys()` does not reach unsubscribed queries either.
 
 ## Family
 

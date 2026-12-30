@@ -27,4 +27,8 @@ describe("tagToQueryKeyPrefix", () => {
   it("translates artifactTag matching artifactQueryKey's own nesting", () => {
     expect(tagToQueryKeyPrefix(artifactTag("support", "t1", "a1"))).toEqual([A2A_QUERY_NS, "support", "task", "t1", "artifact", "a1"]);
   });
+  it("keeps colons in task and artifact ids", () => {
+    expect(tagToQueryKeyPrefix(taskTag("support", "urn:t:1"))).toEqual(taskQueryKey("support", "urn:t:1"));
+    expect(tagToQueryKeyPrefix(artifactTag("support", "t1", "urn:a:1"))).toEqual(artifactQueryKey("support", "t1", "urn:a:1"));
+  });
 });

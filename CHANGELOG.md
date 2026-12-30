@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Pushes and tag invalidations reach queries without a live subscription**
+  (johnhenry/a2a-query#13): the bridge listens to a2a-query's `cache.onExternalInvalidate` and calls
+  `invalidateQueries` on the matching key prefix for TanStack queries that never ran their
+  `queryFn` (hydrated or restored data) and for hand-written queries under this package's keys.
+  Queries with a live subscription are skipped. The teardown from `attachA2aqSync` detaches it.
+- **Peer range for `@johnhenry/a2a-query` is now `>=0.2.0 <0.3.0`** (was `>=0.0.0 <0.3.0`): 0.2.0 is
+  the first release with that hook.
+- `tagToQueryKeyPrefix` keeps colons in task ids and artifact ids; it cut the id at the first one.
+
 ## 0.1.2
 
 - Peer range for `@johnhenry/a2a-query` widened from `>=0.0.0 <0.2.0` to `>=0.0.0 <0.3.0`, so

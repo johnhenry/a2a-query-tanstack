@@ -117,7 +117,7 @@ TanStack's own `staleTime`/`gcTime` still apply as a safety margin on top — bu
 
 ### Queries without a live subscription
 
-A query is mirrored once its `queryFn` has run. Until then (hydrated or restored data with a long `staleTime`), and for hand-written queries under these keys, the bridge uses a2a-query's `cache.onExternalInvalidate` hook instead: a push folded by `ingestPush` / `createWebhookHandler`, or a call to `client.cache.invalidateTags(tags)`, runs `invalidateQueries` on the matching prefix. An inactive query is marked stale and refetches when it mounts; an active one refetches at once. Queries with a live subscription are skipped.
+A query is mirrored once its `queryFn` has run. Until then (hydrated or restored data with a long `staleTime`), and for hand-written queries under these keys, the bridge uses a2a-query's `cache.onExternalInvalidate` hook instead: a push folded by `ingestPush` / `createWebhookHandler`, or a call to `client.cache.invalidateTags(tags)`, runs `invalidateQueries` on the matching prefix. An inactive query is marked stale and refetches when it mounts; an active one refetches at once. Every push does this again as long as the query has no live subscription, which for a hand-written query is always, so many pushes mean many refetches. Queries with a live subscription are skipped.
 
 This starts with the first bridged query for the `(client, queryClient)` pair. If you hydrate, call `attachA2aqSync(client, queryClient)` at startup so pushes are heard before any query runs. Its teardown detaches this too. It needs `@johnhenry/a2a-query` 0.2.0 or newer.
 

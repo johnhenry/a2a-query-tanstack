@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.2
+
+- Peer range for `@johnhenry/a2a-query` widened from `>=0.0.0 <0.2.0` to `>=0.0.0 <0.3.0`, so
+  a2a-query 0.2.0 satisfies it (johnhenry/a2a-query#26). No code changes.
+
 ## 0.1.1
 
 - Republish so `latest` points at the current release (0.1.0 was published under the `rc` tag); stable versions now publish to `latest`.

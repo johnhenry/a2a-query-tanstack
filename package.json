@@ -1,7 +1,7 @@
 {
   "name": "@johnhenry/a2a-query-tanstack",
   "version": "0.2.0",
-  "description": "TanStack Query bridge for @johnhenry/a2a-query — queryOptions/mutationOptions factories that sync a2a-query's own reactive cache into TanStack Query, including task/card push updates and optimistic updates, with zero extra refetches.",
+  "description": "TanStack Query bridge for @johnhenry/a2a-query — queryOptions/mutationOptions factories that sync a2a-query's own reactive cache into TanStack Query, including task/card push updates and optimistic updates, without extra refetches for queries it mirrors.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/johnhenry/a2a-query-tanstack.git"
